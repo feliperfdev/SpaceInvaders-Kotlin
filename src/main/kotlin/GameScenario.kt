@@ -11,9 +11,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.unit.dp
+import composables.BulletAnimator
 import composables.Paused
 import composables.ShipBullet
 import composables.SpaceShip
+import models.Bullet
 
 @Composable
 fun GameScenario(onCloseRequest: () -> kotlin.Unit) {
@@ -22,27 +24,10 @@ fun GameScenario(onCloseRequest: () -> kotlin.Unit) {
     var spaceShipX by remember { mutableStateOf(0.dp) }
     var spaceShipY by remember { mutableStateOf(0.dp) }
 
-    var bulletX by remember { mutableStateOf(spaceShipX) }
-    var bulletY by remember { mutableStateOf(spaceShipY) }
+    var activeBullets by remember { mutableStateOf(listOf<Bullet>()) }
 
-    var bulletCalled by remember { mutableStateOf(false) }
+    var bulletIsActive by remember { mutableStateOf(false) }
 
-    val bulletPosition by animateFloatAsState(targetValue = if (bulletCalled) 400f else 0f,
-        animationSpec = tween(
-            durationMillis = 2000,
-            easing = FastOutSlowInEasing
-        ),
-        finishedListener = { _ ->
-            bulletCalled = false
-        },
-        label = "bullet")
-
-    val bulletColor by animateColorAsState(targetValue = if (bulletPosition > 160f) Color.Yellow else Color.Red,
-        animationSpec = tween(
-            durationMillis = 300,
-            easing = FastOutSlowInEasing
-        ),
-    )
 
     val focusRequester = remember { FocusRequester() }
 
@@ -96,10 +81,12 @@ fun GameScenario(onCloseRequest: () -> kotlin.Unit) {
                         false
                     }
                     Key.G -> {
-                        if (keyEvent.type == KeyEventType.KeyDown && !bulletCalled && !gamePaused) {
-                            bulletCalled = true
-                            bulletX = spaceShipX
-                            bulletY = spaceShipY
+                        if (keyEvent.type == KeyEventType.KeyDown && !gamePaused && !bulletIsActive) {
+                            val newBullet = Bullet(
+                                startX = spaceShipX,
+                                startY = spaceShipY,
+                            )
+                            activeBullets = activeBullets + newBullet.apply { isActive = true }
                             true
                         }
                         false
@@ -109,12 +96,13 @@ fun GameScenario(onCloseRequest: () -> kotlin.Unit) {
             }
     ) {
         SpaceShip(spaceShipX, spaceShipY)
-        if (bulletCalled)
-            ShipBullet(
-                offsetX = bulletX + bulletPosition.dp,
-                offsetY = bulletY + 7.dp,
-                bulletColor = bulletColor
-            )
+        activeBullets.forEach { bullet ->
+            key(bullet.id) {
+                BulletAnimator(bullet) { bulletToRemove ->
+                    activeBullets = activeBullets.minus(bulletToRemove)
+                }
+            }
+        }
         if (gamePaused)
             Paused()
     }
