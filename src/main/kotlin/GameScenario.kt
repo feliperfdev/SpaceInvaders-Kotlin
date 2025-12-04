@@ -1,19 +1,13 @@
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.unit.dp
 import composables.BulletAnimator
 import composables.Paused
-import composables.ShipBullet
 import composables.SpaceShip
 import models.Bullet
 
@@ -25,9 +19,6 @@ fun GameScenario(onCloseRequest: () -> kotlin.Unit) {
     var spaceShipY by remember { mutableStateOf(0.dp) }
 
     var activeBullets by remember { mutableStateOf(listOf<Bullet>()) }
-
-    var bulletIsActive by remember { mutableStateOf(false) }
-
 
     val focusRequester = remember { FocusRequester() }
 
@@ -81,12 +72,12 @@ fun GameScenario(onCloseRequest: () -> kotlin.Unit) {
                         false
                     }
                     Key.G -> {
-                        if (keyEvent.type == KeyEventType.KeyDown && !gamePaused && !bulletIsActive) {
+                        if (keyEvent.type == KeyEventType.KeyDown && !gamePaused) {
                             val newBullet = Bullet(
                                 startX = spaceShipX,
                                 startY = spaceShipY,
                             )
-                            activeBullets = activeBullets + newBullet.apply { isActive = true }
+                            activeBullets = activeBullets + newBullet
                             true
                         }
                         false
@@ -99,7 +90,7 @@ fun GameScenario(onCloseRequest: () -> kotlin.Unit) {
         activeBullets.forEach { bullet ->
             key(bullet.id) {
                 BulletAnimator(bullet) { bulletToRemove ->
-                    activeBullets = activeBullets.minus(bulletToRemove)
+                    activeBullets = activeBullets.filter { it.id != bulletToRemove.id }
                 }
             }
         }

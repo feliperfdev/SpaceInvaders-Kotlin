@@ -12,14 +12,11 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun ShipBullet(offsetX: Dp, offsetY: Dp, bulletColor: Color) {
-
     Card(
         backgroundColor = bulletColor,
         modifier = Modifier
         .size(width = 10.dp, height = 10.dp)
         .offset { IntOffset(offsetX.roundToPx(), offsetY.roundToPx()) }
 
-    ) {
-
-    }
+    ) {}
 }
